@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-DE3RlOCf.js";import{r as t}from"./Logs-DkqnUwA9.js";var n=e();function r(){return(0,n.jsx)(t,{evidenceMode:!0})}export{r as LogPage};

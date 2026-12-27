@@ -1,1 +1,0 @@
-import{r as e}from"./base-k5fxiNgh.js";function t(){return e(`/config_dump`)}export{t};
