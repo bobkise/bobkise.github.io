@@ -1,0 +1,1 @@
+window.fetch=(...args)=>window.parent===window?Promise.reject(new Error('Open the dashboard')):parent.fetch(...args);

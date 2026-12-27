@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'self'"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><script src="./bridge.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="KISEWAY DEMO 요청 로그를 바탕으로 클라이언트와 Kiseway의 연결 및 가드레일 결과를 탐색합니다.">
+  <title>연결 시각화 · Kiseway</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./assets/kiseway-base.css">
+  <link rel="stylesheet" href="./visualization.css">
+  <link rel="stylesheet" href="./topology-explore.css">
+  <script src="./assets/icons.js" defer></script>
+  <script src="./topology-data.js" defer></script>
+  <script src="./traffic-motion.js" defer></script>
+  <script src="./graph3d.js" defer></script>
+  <script src="./topology-explore.js" defer></script>
+  <script src="./command3d.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header class="app-header">
+    <button type="button" class="icon-btn" id="menu-toggle" aria-label="Kiseway 메뉴 열기" aria-expanded="false"><i data-icon="Menu"></i></button>
+    <a class="brand-link" href="./index.html" aria-label="Kiseway 연결 시각화"><img data-kiseway-logo alt="Kiseway"></a>
+    <span class="header-divider"></span><span class="header-section">NETWORK</span>
+    <div class="header-end"><span class="source-status" id="source-status" data-state="loading"><b>불러오는 중</b> KISEWAY DEMO 요청 로그</span><span class="source-origin" id="source-origin"></span><span id="snapshot-label"></span><button type="button" class="icon-btn" id="refresh-logs" aria-label="요청 로그 새로고침" title="요청 로그 새로고침"><i data-icon="RefreshCw"></i></button><button type="button" class="icon-btn" id="help-toggle" aria-label="그래프 조작 안내" aria-expanded="false"><i data-icon="CircleHelp"></i></button></div>
+  </header>
+  <div class="toolbar">
+    <div class="page-title"><h1>연결 시각화</h1><span class="view-tag" id="view-tag">3D</span></div>
+    <div class="time-control" role="group" aria-label="최근 로그 시간 범위"><span><i data-icon="Clock3"></i>최근</span><div id="time-options"></div></div>
+    <label class="traffic-filter"><input type="checkbox" id="include-internal-ui"><span>관리 UI 요청 포함</span></label>
+    <div class="search-wrap"><label class="search"><i data-icon="Search"></i><input id="node-search" type="search" placeholder="노드 ID · 이름 검색" aria-label="노드 ID 또는 이름 검색" autocomplete="off" aria-controls="search-results" aria-expanded="false"><kbd>/</kbd></label><div id="search-results" class="search-results" hidden></div></div>
+  </div>
+  <div id="view-switch" class="view-switch" role="tablist" aria-label="연결 탐색 보기" hidden>
+    <button type="button" role="tab" data-view="3d" aria-selected="true">3D 그래프</button>
+    <button type="button" role="tab" data-view="flow" aria-selected="false">Flow Map</button>
+    <button type="button" role="tab" data-view="clients" aria-selected="false">Client Map</button>
+    <button type="button" role="tab" data-view="trace" aria-selected="false">Trace</button>
+    <button type="button" role="tab" data-view="command" aria-selected="false">Command Center</button>
+    <span>같은 요청 로그 · 선택 기간 기준</span>
+  </div>
+  <main id="workspace">
+    <section id="scene" aria-label="클라이언트와 Kiseway 두 영역의 3D 토폴로지">
+      <canvas id="network" tabindex="0" aria-label="3D 연결 그래프. 드래그와 방향키로 회전, 휠 또는 더하기 빼기 키로 확대 축소, 우클릭 드래그로 이동합니다. 노드나 간선을 클릭하면 상세를 확인할 수 있습니다."></canvas>
+      <canvas id="label-canvas" aria-hidden="true"></canvas>
+      <div id="layout-controls" class="layout-controls" aria-label="처리 결과 영역 표시" hidden><button type="button" data-layout="command" aria-pressed="true">처리 결과 표시</button><button type="button" data-layout="clients" aria-pressed="false">기존 배치</button><span>새 로그만 표시 · 2초 갱신</span></div>
+      <div id="graph-accessibility"></div>
+      <div id="graph-tooltip" class="graph-tooltip" hidden></div>
+      <div id="log-error" class="log-error" role="alert" hidden></div>
+      <div class="legend" aria-label="연결선 처리 상태"><span><b class="line-dot blocked"></b>차단</span><span><b class="line-dot processed"></b>가공·오류</span><span><b class="line-dot normal"></b>정상</span></div>
+      <div class="scene-inventory" id="inventory" aria-live="polite"></div>
+      <div class="empty-traffic" id="empty-traffic" role="status" hidden></div>
+      <div id="graph-error" role="alert" hidden>3D 화면을 표시할 수 없습니다. WebGL을 지원하는 브라우저에서 다시 열어주세요.</div>
+      <div class="scene-controls"><button type="button" id="reset-view" aria-label="초기 화면으로 되돌리기" title="초기 화면으로 되돌리기"><i data-icon="RotateCcw"></i><span>초기 화면</span></button></div>
+      <div id="source-note" class="log-error" role="status" hidden></div>
+    </section>
+    <section id="explore-root" aria-label="시연용 요청 로그 탐색" hidden></section>
+    <aside id="details" class="detail-panel" aria-label="선택 항목 상세" hidden></aside>
+  </main>
+  <div id="help-popover" class="help-popover" hidden><h2>그래프 탐색</h2><p>조회한 시연용 요청 로그를 표시합니다. 요청이 많을 때 이동하는 빛은 일부만 분산 표시하며, 조회한 모든 요청은 집계와 로그 상세에 포함됩니다. 기본 화면에서는 관리 UI 자체가 만든 요청을 숨기며, 위의 ‘관리 UI 요청 포함’을 선택하면 함께 볼 수 있습니다.</p><dl><dt>회전</dt><dd>드래그 / 방향키</dd><dt>확대·축소</dt><dd>휠 / + / −</dd><dt>이동</dt><dd>우클릭 또는 Shift + 드래그</dd><dt>초기 화면</dt><dd>0 키 / 초기 화면 버튼</dd></dl><p>가상키 요청은 해당 키에, 구독 요청은 시연용 개방 경로에 연결됩니다. 확인된 최초 프롬프트 ID가 있으면 내부 HTTP 호출을 그 요청 아래에 묶고 원본 로그 ID를 보존합니다. 연결 ID가 없으면 각 Gateway 로그를 별도 요청으로 표시합니다. 차단이 있으면 빨강, 가드레일 가공이나 기타 HTTP 오류가 있으면 노랑, 정상은 파랑입니다. 요청별 노드는 개별 클라이언트나 세션의 신원을 뜻하지 않습니다. Gateway 로그에는 세션 ID가 없어 세션 수를 계산할 수 없습니다.</p><small>현재 연결한 KISEWAY DEMO의 요청 로그를 표시합니다.</small></div>
+  <div id="menu-backdrop" hidden></div><nav id="nav-drawer" aria-label="Kiseway 메뉴" hidden><div class="drawer-heading"><img data-kiseway-logo alt="Kiseway"><button type="button" class="icon-btn" id="menu-close" aria-label="메뉴 닫기"><i data-icon="X"></i></button></div><small>GATEWAY</small><a class="nav-active" href="./index.html"><i data-icon="Network"></i>연결 시각화</a><a href="../" target="_top"><i data-icon="ArrowLeft"></i>KISEWAY DEMO 관리 UI로 돌아가기</a><small>LLM</small><span><i data-icon="Bot"></i>Models</span><span><i data-icon="KeyRound"></i>Virtual API Keys</span><small>TRAFFIC</small><span><i data-icon="Network"></i>Gateways</span><span><i data-icon="Route"></i>Routes · 개방 경로</span><span><i data-icon="ShieldCheck"></i>Guardrails</span><span><i data-icon="ScrollText"></i>Logs</span><p>연결 시각화</p></nav>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

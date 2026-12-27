@@ -1,0 +1,1 @@
+function e(){return`/${`/ui`.replace(/^\/+|\/+$/g,``)}`}export{e as t};

@@ -1,0 +1,1 @@
+var e=`/ui/assets/kiseway-light-DYL5IDs5.svg`;export{e as t};

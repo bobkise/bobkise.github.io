@@ -1,0 +1,1 @@
+import{r as e}from"./base-k5fxiNgh.js";function t(){return e(`/api/costs/refresh-base`,{method:`POST`})}function n(){return e(`/api/costs/models`)}export{t as n,n as t};

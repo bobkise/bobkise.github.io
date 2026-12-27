@@ -1,0 +1,1 @@
+import{n as e}from"./costsApi-DXXDumqR.js";function t(e){return e?.config?.modelCatalog??[]}function n(e,n){e.config=e.config??{};let r=t(e);return r.some(e=>e.file===n)||(e.config.modelCatalog=[{file:n},...r.filter(e=>e.file!==n)]),e}async function r(t){let r=await e();if(r.file){let e=r.file;await t.mutateAsync(t=>n(t,e))}return r}export{r as n,t};
